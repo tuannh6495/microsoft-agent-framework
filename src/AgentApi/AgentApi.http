@@ -1,0 +1,54 @@
+@baseUrl = http://localhost:5251
+
+### Health
+GET {{baseUrl}}/health
+
+### Turn 1: introduce yourself (saved to long-term memory)
+# @name turn1
+POST {{baseUrl}}/api/chat
+Content-Type: application/json
+
+{ "userId": "tuan", "message": "Xin chào, mình tên là Tuấn và mình thích cà phê sữa đá." }
+
+### Turn 2: tool calling in the same conversation
+@sessionId = {{turn1.response.body.$.sessionId}}
+POST {{baseUrl}}/api/chat
+Content-Type: application/json
+
+{ "userId": "tuan", "sessionId": "{{sessionId}}", "message": "Bây giờ là mấy giờ ở Tokyo? Và 125 * 48 bằng bao nhiêu?" }
+
+### Turn 3: short-term memory
+POST {{baseUrl}}/api/chat
+Content-Type: application/json
+
+{ "userId": "tuan", "sessionId": "{{sessionId}}", "message": "Mình tên gì và thích uống gì?" }
+
+### New conversation: long-term memory
+POST {{baseUrl}}/api/chat
+Content-Type: application/json
+
+{ "userId": "tuan", "message": "Bạn còn nhớ tên mình không?" }
+
+### Streaming (server-sent events)
+POST {{baseUrl}}/api/chat/stream
+Content-Type: application/json
+
+{ "userId": "tuan", "message": "Thời tiết Hà Nội hôm nay thế nào?" }
+
+### Conversation history
+GET {{baseUrl}}/api/sessions/{{sessionId}}
+
+### Delete the conversation
+DELETE {{baseUrl}}/api/sessions/{{sessionId}}
+
+### Long-term facts
+GET {{baseUrl}}/api/users/tuan/memories
+
+### Forget the user
+DELETE {{baseUrl}}/api/users/tuan/memories
+
+### Error: unknown session (404)
+POST {{baseUrl}}/api/chat
+Content-Type: application/json
+
+{ "userId": "tuan", "sessionId": "does-not-exist", "message": "hi" }
